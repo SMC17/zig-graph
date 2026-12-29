@@ -33,7 +33,10 @@ assert_output() {
 }
 assert_build_step() {
   local name="$1" step="$2"
-  if zig build --help 2>&1 | grep -qE "  $step\b"; then
+  # Capture first: with pipefail, `grep -q` exiting early can SIGPIPE zig and fail the pipe.
+  local help
+  help="$(zig build --help 2>&1 || true)"
+  if grep -qE "  $step\b" <<<"$help"; then
     n_pass=$((n_pass + 1)); echo "  PASS  $name"
   else
     n_fail=$((n_fail + 1)); FAILURES+=("$name: step '$step' missing")
